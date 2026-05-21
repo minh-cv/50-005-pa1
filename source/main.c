@@ -1,30 +1,49 @@
 #include "shell.h"
+#include <assert.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <stdio.h>
 
-void free_cmd(char** cmd) {
+static void free_cmd(char** cmd) {
     for (int i = 0; cmd[i] != NULL && i < MAX_ARGS; i++) {
         free(cmd[i]);
     }
 }
 
-// The main function where the shell's execution begins
-int main(void)
-{
+void body(FILE* input) {
     // Define an array to hold the command and its arguments
-    char *cmd[MAX_ARGS];
     int child_status;
     pid_t pid;
+
+    char cwd[1024];
+    if (getcwd(cwd, sizeof(cwd)) == NULL) {
+        printf("Failed to get current working directory.\n");
+        exit(1);
+    }
     
     while (true) {
-        type_prompt();     // Display the prompt
-        read_command(cmd); // Read a command from the user
+        char *cmd[MAX_ARGS] = {0};
+        if (input == stdin) type_prompt();     // Display the prompt
+        bool read_command_result = read_command_from_file(cmd, input); // Read a command from the user
+        if (cmd[0] == NULL) {
+            free_cmd(cmd);
+            if (!read_command_result) {
+                break;
+            }
+            continue;
+        }
 
-        if (cmd[0] == NULL) continue;
+        if (input != stdin) {
+            if (strncmp(cmd[0], "PATH=", 5) == 0) {
+                set_env_var((char*[]){NULL, cmd[0]});
+                free_cmd(cmd);
+                continue;
+            }
+        }
 
         size_t builtin_idx = get_builtin_command_index(cmd[0]);
         if (builtin_idx != SIZE_MAX) {
@@ -33,25 +52,11 @@ int main(void)
             continue;
         }
 
-        // Formulate the full path of the command to be executed
-        char full_path[PATH_MAX];
-        char cwd[1024];
-        if (getcwd(cwd, sizeof(cwd)) != NULL)
-        {
-            snprintf(full_path, sizeof(full_path), "%s/bin/%s", cwd, cmd[0]);
-        }
-        else
-        {
-            printf("Failed to get current working directory.");
-            free_cmd(cmd);
-            exit(1);
-        }
-
         pid = fork();
         if (pid == 0) {
-            execv(full_path, cmd);
+            execvp(cmd[0], cmd);
             // If execv returns, command execution has failed
-            printf("Command %s not found\n", cmd[0]);
+            perror("cseshell");
             _exit(1);
         }
         else if (pid < 0) {
@@ -70,5 +75,19 @@ int main(void)
             }
         }
         free_cmd(cmd);
+        if (!read_command_result) {
+            break;
+        }
     }
+}
+
+// The main function where the shell's execution begins
+int main(void) {
+    clear();
+    FILE* shellrc = fopen(".cseshellrc", "r");
+    if (shellrc != NULL) {
+        body(shellrc);
+        fclose(shellrc);
+    }
+    body(stdin);
 }

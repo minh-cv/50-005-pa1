@@ -94,15 +94,14 @@ static int list_env([[maybe_unused]] char **args) {
     return 0;
 }
 
-static int set_env_var(char **args) {
+int set_env_var(char **args) {
     if (args[1] == NULL) {
         fprintf(stderr, "Usage: setenv <env-name>=<value>\n");
         return 1;
     }
     char* eq_at = strchr(args[1], '=');
     if (eq_at == NULL ||
-        eq_at == args[1] || // no name
-        eq_at[1] == '\0' // no value
+        eq_at == args[1] // no name
     ) {
         fprintf(stderr, "Usage: setenv <env-name>=<value>\n");
         return 1;
@@ -166,7 +165,7 @@ void execute_builtin_command(char **cmd, size_t index) {
 }
 
 // Function to read a command from the user input
-void read_command(char **cmd) {
+bool read_command_from_file(char **cmd, FILE* file) {
   // Define a character array to store the command line input
   char line[MAX_LINE];
   // Initialize count to keep track of the number of characters read
@@ -178,11 +177,11 @@ void read_command(char **cmd) {
   // reached
   for (;;) {
     // Read a single character from standard input
-    int current_char = fgetc(stdin);
+    int current_char = fgetc(file);
     // Store the character in the line array and increment count
-    line[count++] = (char)current_char;
+    line[count++] = (char)(current_char == EOF ? '\n' : current_char);
     // If a newline character is encountered, break out of the loop
-    if (current_char == '\n')
+    if (current_char == '\n' || current_char == EOF)
       break;
     // If the command exceeds the maximum length, print an error and exit
     if (count >= MAX_LINE) {
@@ -195,7 +194,7 @@ void read_command(char **cmd) {
 
   // If only the newline character was entered, return without processing
   if (count == 1)
-    return;
+    return feof(file) == 0;
 
   // Use strtok to parse the first token (word) of the command
   command_token = strtok(line, " \n");
@@ -212,21 +211,24 @@ void read_command(char **cmd) {
   }
   // Null-terminate the cmd array to mark the end of arguments
   cmd[i] = NULL;
+  return feof(file) == 0;
+}
+
+bool read_command(char **cmd) {
+    return read_command_from_file(cmd, stdin);
 }
 
 // Function to display the shell prompt
 void type_prompt() {
-  // Use a static variable to check if this is the first call to the function
-  static int first_time = 1;
-  if (first_time) {
-    // Clear the screen on the first call
+  fflush(stdout); // Flush the output buffer
+  printf("$$ ");  // Print the shell prompt
+}
+
+void clear() {
 #ifdef _WIN32
     system("cls"); // Windows command to clear screen
 #else
     system("clear"); // UNIX/Linux command to clear screen
 #endif
-    first_time = 0;
-  }
-  fflush(stdout); // Flush the output buffer
-  printf("$$ ");  // Print the shell prompt
+
 }
