@@ -52,7 +52,7 @@ int main(void)
             execv(full_path, cmd);
             // If execv returns, command execution has failed
             printf("Command %s not found\n", cmd[0]);
-            exit(1);
+            _exit(1);
         }
         else if (pid < 0) {
             fprintf(stderr, "Cannot spawn task\n");
