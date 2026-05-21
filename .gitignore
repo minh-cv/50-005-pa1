@@ -7,3 +7,5 @@ archive/
 cseshell
 tests/unit/bin
 tests/integration/bin
+/tmp
+/compile_commands.json

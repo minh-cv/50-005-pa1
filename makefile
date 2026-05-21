@@ -19,7 +19,7 @@ MAIN_SOURCES = \
 
 MAIN_EXEC = cseshell
 
-CFLAGS = -I$(INC_DIR) -Wall -Wextra
+CFLAGS = -I$(INC_DIR) -Wall -Wextra -fsanitize=address,undefined -g
 
 # ----------------------------------------------------------------------
 # Test infrastructure
