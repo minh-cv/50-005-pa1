@@ -1,12 +1,13 @@
 #include "shell.h"
+#include <limits.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 #include <unistd.h>
 #include <stdio.h>
 
 void free_cmd(char** cmd) {
-    for (int i = 0; cmd[i] != NULL; i++) {
+    for (int i = 0; cmd[i] != NULL && i < MAX_ARGS; i++) {
         free(cmd[i]);
     }
 }
@@ -25,10 +26,11 @@ int main(void)
 
         if (cmd[0] == NULL) continue;
 
-        // If the command is "exit", break out of the loop to terminate the shell
-        if (strcmp(cmd[0], "exit") == 0) {
+        size_t builtin_idx = get_builtin_command_index(cmd[0]);
+        if (builtin_idx != SIZE_MAX) {
+            execute_builtin_command(cmd, builtin_idx);
             free_cmd(cmd);
-            break;
+            continue;
         }
 
         // Formulate the full path of the command to be executed
@@ -69,5 +71,4 @@ int main(void)
         }
         free_cmd(cmd);
     }
-
 }

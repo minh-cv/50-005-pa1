@@ -2,6 +2,7 @@
 #define SHELL_H
 
 #include <limits.h> // For PATH_MAX
+#include <stdbool.h>
 #include <unistd.h>
 #include <sys/wait.h>
 
@@ -11,5 +12,7 @@
 
 void type_prompt();
 void read_command(char **cmd);
+size_t get_builtin_command_index(char* cmd);
+void execute_builtin_command(char** cmd, size_t index);
 
 #endif
