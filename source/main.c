@@ -56,7 +56,8 @@ void body(FILE* input) {
         if (pid == 0) {
             execvp(cmd[0], cmd);
             // If execv returns, command execution has failed
-            perror("cseshell");
+            // perror(cmd[0]);
+            fprintf(stderr, "%s: command not found", cmd[0]);
             _exit(1);
         }
         else if (pid < 0) {
