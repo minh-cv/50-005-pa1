@@ -13,18 +13,16 @@
 #include <unistd.h>
 
 static int shell_cd(char **args) {
-    if (args[1] == NULL) {
-        fprintf(stderr, "Usage: cd <path>\n");
-        return 1;
-    }
-    if (chdir(args[1]) != 0) {
+    char* path = args[1] == NULL ? getenv("HOME") : args[1];
+    if (chdir(path) != 0) {
         perror("cd");
         return 1;
     }
     return 0;
 }
 
-static int shell_help([[maybe_unused]] char **args) {
+static int shell_help(char **args) {
+    (void)args;
     printf(
 "The following commands are implemented within the shell:\n\
     cd\n\
@@ -55,7 +53,7 @@ static int shell_usage(char **args) {
     size_t cmd_idx = get_builtin_command_index(args[1]);
     switch (cmd_idx) {
     case 0: // cd
-        printf("cd <directory>\nChange the current working directory of the shell.\n");
+        printf("cd [<directory>]\nChange the current working directory of the shell. Defaults to $HOME.\n");
         break;
     case 1: // help
         printf("help\nList all builtin commands.\n");
@@ -82,7 +80,9 @@ static int shell_usage(char **args) {
     return 0;
 }
 
-static int list_env([[maybe_unused]] char **args) {
+static int list_env(char **args) {
+    (void)args;
+
     extern char** environ;
     char** env = environ;
 
