@@ -57,7 +57,7 @@ void body(FILE* input) {
             execvp(cmd[0], cmd);
             // If execv returns, command execution has failed
             // perror(cmd[0]);
-            fprintf(stderr, "%s: command not found", cmd[0]);
+            fprintf(stderr, "%s: command not found\n", cmd[0]);
             _exit(1);
         }
         else if (pid < 0) {
