@@ -9,3 +9,5 @@ tests/unit/bin
 tests/integration/bin
 /tmp
 /compile_commands.json
+.cseshellrc
+dspawn.log
