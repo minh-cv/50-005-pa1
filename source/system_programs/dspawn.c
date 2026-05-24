@@ -3,7 +3,7 @@
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -44,7 +44,7 @@ static int incantation() {
     return 0;
 }
 
-static int daemon_work(char log_out[PATH_MAX]) {
+static int daemon_work(const char* log_out) {
     FILE* logger = fopen(log_out, "a");
     if (logger == NULL) return 1;
 
@@ -60,11 +60,15 @@ static int daemon_work(char log_out[PATH_MAX]) {
 
 int main() {
     char log_out[PATH_MAX];
-    if (getcwd(log_out, PATH_MAX) == NULL) {
-        perror("cwd");
+    char* project_dir = getenv("PROJECT_DIR");
+    if (project_dir == NULL) {
+        fprintf(stderr, "Error: PROJECT_DIR is not set.\n");
         return 1;
     }
-    strcat(log_out, "/dspawn.log");
+    int written_char = snprintf(log_out, sizeof log_out, "%s/dspawn.log", project_dir);
+    if (written_char >= PATH_MAX) {
+        fprintf(stderr, "Error: path too long");
+    }
     if (incantation()) return 0;
     daemon_work(log_out);
 }

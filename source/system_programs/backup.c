@@ -1,7 +1,6 @@
 #include <linux/limits.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -12,9 +11,9 @@ int main() {
         fprintf(stderr, "Error: BACKUP_DIR not set\n");
         return 1;
     }
-    char archive_path[PATH_MAX]; 
-    if (getcwd(archive_path, PATH_MAX) == NULL) {
-        fprintf(stderr, "Error: archive path too long.\n");
+    const char* archive_path = getenv("PROJECT_DIR");
+    if (archive_path == NULL) {
+        fprintf(stderr, "Error: PROJECT_DIR not set\n");
         return 1;
     }
     time_t t = time(NULL);

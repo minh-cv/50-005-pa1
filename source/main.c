@@ -18,12 +18,6 @@ void body(FILE* input) {
     // Define an array to hold the command and its arguments
     int child_status;
     pid_t pid;
-
-    char cwd[1024];
-    if (getcwd(cwd, sizeof(cwd)) == NULL) {
-        printf("Failed to get current working directory.\n");
-        exit(1);
-    }
     
     while (true) {
         char *cmd[MAX_ARGS] = {0};

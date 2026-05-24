@@ -93,7 +93,7 @@ int execute(char **args)
     return EXIT_SUCCESS;
 }
 
-int main(int argc, char **args)
-{
-    return execute(args);
+int main(int argc, char **argv) {
+    (void)argc;
+    return execute(argv);
 }
